@@ -1,0 +1,327 @@
+.reading-page {
+  min-height: 100vh;
+  background: var(--bg-primary);
+}
+
+.reading-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: var(--spacing-lg);
+}
+
+/* Reading Header */
+.reading-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: var(--bg-secondary);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.reading-header-content {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  max-width: var(--container-max);
+  margin: 0 auto;
+  padding: var(--spacing-sm) var(--spacing-lg);
+}
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  color: var(--text-primary);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.back-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+.book-name {
+  max-width: 300px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.reading-controls {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.control-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.control-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.control-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Settings Panel */
+.settings-panel,
+.chapters-panel {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  z-index: 99;
+  width: 320px;
+  max-height: calc(100vh - 56px);
+  background: var(--bg-card);
+  border-left: 1px solid var(--border-color);
+  box-shadow: var(--shadow-lg);
+  overflow-y: auto;
+}
+
+.settings-content,
+.chapters-panel-content {
+  padding: var(--spacing-lg);
+}
+
+.settings-panel h3,
+.chapters-panel h3 {
+  font-size: 1rem;
+  margin-bottom: var(--spacing-lg);
+}
+
+.setting-item {
+  margin-bottom: var(--spacing-lg);
+}
+
+.setting-item label {
+  display: block;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  margin-bottom: var(--spacing-sm);
+}
+
+.setting-control {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.setting-control button {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 1rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.setting-control button:hover {
+  background: var(--accent);
+  color: var(--text-inverse);
+  border-color: var(--accent);
+}
+
+.setting-control span {
+  min-width: 60px;
+  text-align: center;
+  font-weight: 500;
+}
+
+.theme-options {
+  display: flex;
+  gap: var(--spacing-sm);
+}
+
+.theme-btn {
+  flex: 1;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 2px solid var(--border-color);
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.theme-btn.light {
+  background: #fff;
+  color: #1a1a1a;
+}
+
+.theme-btn.sepia {
+  background: #f4ecd8;
+  color: #5c4b37;
+}
+
+.theme-btn.dark {
+  background: #1a1a1a;
+  color: #e8e6e3;
+}
+
+.theme-btn.active {
+  border-color: var(--accent);
+}
+
+/* Chapters Panel */
+.chapters-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.chapters-panel .chapter-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: none;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  text-align: left;
+  cursor: pointer;
+  transition: all var(--transition-fast);
+}
+
+.chapters-panel .chapter-item:hover {
+  background: var(--bg-tertiary);
+}
+
+.chapters-panel .chapter-item.active {
+  background: var(--accent-light);
+  border-color: var(--accent);
+}
+
+.chapters-panel .chapter-number {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.chapters-panel .chapter-title {
+  font-size: 0.875rem;
+  color: var(--text-primary);
+}
+
+/* Reading Content */
+.reading-content {
+  max-width: var(--reading-max-width);
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+.chapter-header {
+  margin-bottom: var(--spacing-xl);
+  padding-bottom: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.chapter-header h1 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.chapter-content {
+  font-size: var(--reading-font-size);
+  line-height: var(--reading-line-height);
+  color: var(--text-primary);
+  white-space: pre-wrap;
+  text-align: justify;
+}
+
+/* Chapter Navigation */
+.chapter-navigation {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-2xl);
+  padding-top: var(--spacing-xl);
+  border-top: 1px solid var(--border-light);
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  color: var(--text-primary);
+  font-size: 0.9375rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: all var(--transition-fast);
+}
+
+.nav-btn:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--text-inverse);
+}
+
+.nav-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.nav-btn svg {
+  width: 18px;
+  height: 18px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .book-name {
+    display: none;
+  }
+
+  .settings-panel,
+  .chapters-panel {
+    width: 100%;
+    left: 0;
+  }
+
+  .reading-content {
+    padding: var(--spacing-md);
+  }
+
+  .chapter-header h1 {
+    font-size: 1.25rem;
+  }
+
+  .chapter-navigation {
+    flex-wrap: wrap;
+  }
+
+  .nav-btn.home {
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    margin-top: var(--spacing-sm);
+  }
+}
+

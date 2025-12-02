@@ -1,0 +1,103 @@
+.loading-spinner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--spacing-md);
+}
+
+.spinner {
+  border: 3px solid var(--border-light);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+.loading-spinner.sm .spinner {
+  width: 20px;
+  height: 20px;
+}
+
+.loading-spinner.md .spinner {
+  width: 32px;
+  height: 32px;
+}
+
+.loading-spinner.lg .spinner {
+  width: 48px;
+  height: 48px;
+}
+
+.loading-text {
+  color: var(--text-muted);
+  font-size: 0.9375rem;
+}
+
+.loading-fullscreen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg-primary);
+  z-index: 9999;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Skeleton Styles */
+.book-card-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.cover-skeleton {
+  aspect-ratio: 3/4;
+  border-radius: var(--radius-md);
+}
+
+.skeleton-content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.title-skeleton {
+  height: 20px;
+  width: 100%;
+}
+
+.author-skeleton {
+  height: 16px;
+  width: 60%;
+}
+
+.skeleton-row {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.tag-skeleton {
+  height: 20px;
+  width: 50px;
+}
+
+.chapter-list-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-sm);
+}
+
+.chapter-skeleton {
+  height: 48px;
+  border-radius: var(--radius-md);
+}
+

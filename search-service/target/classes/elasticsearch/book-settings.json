@@ -1,0 +1,116 @@
+{
+  "settings": {
+    "analysis": {
+      "analyzer": {
+        "vietnamese_analyzer": {
+          "type": "custom",
+          "tokenizer": "standard",
+          "filter": [
+            "lowercase",
+            "asciifolding",
+            "vietnamese_stop"
+          ]
+        },
+        "vietnamese_suggest_analyzer": {
+          "type": "custom",
+          "tokenizer": "keyword",
+          "filter": [
+            "lowercase",
+            "asciifolding"
+          ]
+        }
+      },
+      "filter": {
+        "vietnamese_stop": {
+          "type": "stop",
+          "stopwords": ["và", "của", "là", "có", "được", "trong", "để", "với", "này", "cho", "các", "một", "những", "thì", "khi", "từ", "như", "tại", "bởi", "vì", "nên", "mà"]
+        }
+      }
+    }
+  },
+  "mappings": {
+    "properties": {
+      "title": {
+        "type": "text",
+        "analyzer": "vietnamese_analyzer",
+        "fields": {
+          "keyword": {
+            "type": "keyword"
+          },
+          "suggest": {
+            "type": "completion",
+            "analyzer": "vietnamese_suggest_analyzer",
+            "search_analyzer": "vietnamese_suggest_analyzer",
+            "preserve_separators": true,
+            "preserve_position_increments": true,
+            "max_input_length": 50
+          }
+        }
+      },
+      "author": {
+        "type": "text",
+        "analyzer": "vietnamese_analyzer",
+        "fields": {
+          "keyword": {
+            "type": "keyword"
+          },
+          "suggest": {
+            "type": "completion",
+            "analyzer": "vietnamese_suggest_analyzer",
+            "search_analyzer": "vietnamese_suggest_analyzer",
+            "preserve_separators": true,
+            "preserve_position_increments": true,
+            "max_input_length": 50
+          }
+        }
+      },
+      "description": {
+        "type": "text",
+        "analyzer": "vietnamese_analyzer"
+      },
+      "genres": {
+        "type": "keyword"
+      },
+      "status": {
+        "type": "keyword"
+      },
+      "viewCount": {
+        "type": "long"
+      },
+      "rating": {
+        "type": "double"
+      },
+      "ratingCount": {
+        "type": "integer"
+      },
+      "chapterCount": {
+        "type": "integer"
+      },
+      "featured": {
+        "type": "boolean"
+      },
+      "coverImage": {
+        "type": "keyword"
+      },
+      "createdAt": {
+        "type": "date",
+        "format": "yyyy-MM-dd'T'HH:mm:ss.SSS"
+      },
+      "updatedAt": {
+        "type": "date",
+        "format": "yyyy-MM-dd'T'HH:mm:ss.SSS"
+      },
+      "titleSuggest": {
+        "type": "completion",
+        "analyzer": "vietnamese_suggest_analyzer",
+        "search_analyzer": "vietnamese_suggest_analyzer"
+      },
+      "authorSuggest": {
+        "type": "completion",
+        "analyzer": "vietnamese_suggest_analyzer",
+        "search_analyzer": "vietnamese_suggest_analyzer"
+      }
+    }
+  }
+}
+

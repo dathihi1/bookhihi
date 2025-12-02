@@ -1,0 +1,11 @@
+/* Entry point - Import global styles */
+@import './styles/global.css';
+
+/* App container */
+.app {
+  min-height: 100vh;
+}
+
+#root {
+  min-height: 100vh;
+}

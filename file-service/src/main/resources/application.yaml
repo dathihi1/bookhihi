@@ -1,0 +1,65 @@
+server:
+  port: 8084
+  servlet:
+    context-path: /file
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  application:
+    name: file-service
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 10MB
+      max-request-size: 10MB
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/identity
+
+# MinIO Configuration
+minio:
+  endpoint: http://localhost:9000
+  access-key: bookhihi
+  secret-key: bookhihi123
+  buckets:
+    covers: book-covers
+    avatars: user-avatars
+    chapters: chapter-images
+
+# Management endpoints
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+
+# Logging
+logging:
+  pattern:
+    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
+  level:
+    org.springframework.web: INFO
+    com.dathihi.file: DEBUG
+    io.minio: DEBUG
+
+# JWT Configuration
+jwt:
+  signerKey: "1TjXchw5FloESb63Kc+DFhTARvpWL4jUGCwfGWxuG5SIf/1y/LgJxHnMqaF6A/ij"
+
+# Eureka Client Configuration
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka:eureka123@localhost:8761/eureka/
+    registryFetchIntervalSeconds: 5
+  instance:
+    preferIpAddress: true
+    instanceId: ${spring.application.name}:${random.value}

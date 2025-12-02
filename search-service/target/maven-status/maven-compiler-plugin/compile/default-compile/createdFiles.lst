@@ -1,0 +1,13 @@
+com\dathihi\search\document\BookDocument.class
+com\dathihi\search\dto\BookSearchRequest$BookSearchRequestBuilder.class
+com\dathihi\search\dto\SearchResponse.class
+com\dathihi\search\dto\ApiResponse.class
+com\dathihi\search\dto\SearchResponse$SearchResponseBuilder.class
+com\dathihi\search\dto\ApiResponse$ApiResponseBuilder.class
+com\dathihi\search\dto\BookSearchRequest.class
+com\dathihi\search\consumer\BookEventConsumer.class
+com\dathihi\search\service\BookSearchService.class
+com\dathihi\search\repository\BookSearchRepository.class
+com\dathihi\search\controller\SearchController.class
+com\dathihi\search\document\BookDocument$BookDocumentBuilder.class
+com\dathihi\search\SearchServiceApplication.class

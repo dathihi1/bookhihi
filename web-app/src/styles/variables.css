@@ -1,0 +1,112 @@
+/* BookHiHi Theme Variables */
+
+:root {
+  /* Light Theme Colors */
+  --bg-primary: #faf9f7;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f0ede8;
+  --bg-card: #ffffff;
+  --bg-card-hover: #f5f3f0;
+  
+  --text-primary: #1a1a1a;
+  --text-secondary: #4a4a4a;
+  --text-muted: #7a7a7a;
+  --text-inverse: #ffffff;
+  
+  --accent: #c9a227;
+  --accent-hover: #b8931f;
+  --accent-light: rgba(201, 162, 39, 0.1);
+  
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+  
+  --border-color: #e5e2dc;
+  --border-light: #f0ede8;
+  
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.08);
+  
+  /* Typography - with Vietnamese support */
+  --font-primary: 'Crimson Text', Georgia, 'Times New Roman', Times, serif;
+  --font-secondary: 'Source Sans 3', 'Source Sans Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-reading: 'Crimson Text', Georgia, 'Times New Roman', Times, serif;
+  
+  /* Spacing */
+  --spacing-xs: 0.25rem;
+  --spacing-sm: 0.5rem;
+  --spacing-md: 1rem;
+  --spacing-lg: 1.5rem;
+  --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
+  
+  /* Border Radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+  --radius-full: 9999px;
+  
+  /* Transitions */
+  --transition-fast: 150ms ease;
+  --transition-normal: 250ms ease;
+  --transition-slow: 350ms ease;
+  
+  /* Container */
+  --container-max: 1280px;
+  --navbar-height: 64px;
+  
+  /* Reading Settings */
+  --reading-font-size: 18px;
+  --reading-line-height: 1.8;
+  --reading-max-width: 720px;
+}
+
+[data-theme="dark"] {
+  /* Dark Theme Colors */
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #1a1a1a;
+  --bg-tertiary: #252525;
+  --bg-card: #1e1e1e;
+  --bg-card-hover: #2a2a2a;
+  
+  --text-primary: #e8e6e3;
+  --text-secondary: #b0aea8;
+  --text-muted: #7a7872;
+  --text-inverse: #1a1a1a;
+  
+  --accent: #d4af37;
+  --accent-hover: #e5c04a;
+  --accent-light: rgba(212, 175, 55, 0.15);
+  
+  --border-color: #333333;
+  --border-light: #2a2a2a;
+  
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  --shadow-card: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+/* Sepia Theme for Reading */
+[data-theme="sepia"] {
+  --bg-primary: #f4ecd8;
+  --bg-secondary: #faf6eb;
+  --bg-tertiary: #ebe4d0;
+  --bg-card: #faf6eb;
+  --bg-card-hover: #f0e9d5;
+  
+  --text-primary: #5c4b37;
+  --text-secondary: #7a6b57;
+  --text-muted: #9a8b77;
+  
+  --accent: #8b6914;
+  --accent-hover: #a07a18;
+  
+  --border-color: #d9d0bc;
+  --border-light: #e8e0cc;
+}
+

@@ -1,0 +1,17 @@
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\controller\CommentController.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\service\CommentService.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\dto\response\CommentResponse.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\repository\CommentRepository.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\dto\response\CommentStatsResponse.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\exception\GlobalExceptionHandler.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\exception\ErrorCode.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\mapper\CommentMapper.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\CommentServiceApplication.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\configuration\SecurityConfig.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\dto\request\CommentUpdateRequest.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\dto\response\ApiResponse.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\entity\Comment.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\dto\request\CommentRequest.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\configuration\KafkaConfig.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\exception\AppException.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\comment-service\src\main\java\com\dathihi\comment\configuration\WebClientConfig.java

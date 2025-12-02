@@ -1,0 +1,12 @@
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\configuration\KafkaConfig.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\configuration\SecurityConfig.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\dto\response\ApiResponse.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\dto\response\ConversationResponse.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\dto\response\ChatMessageResponse.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\repository\ChatMessageRepository.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\entity\ChatMessage.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\mapper\ChatMessageMapper.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\ChatServiceApplication.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\service\ChatService.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\controller\ChatController.java
+C:\Users\Admin\Downloads\bookhihi\bookhihi\chat-service\src\main\java\com\dathihi\chat\configuration\WebSocketConfig.java

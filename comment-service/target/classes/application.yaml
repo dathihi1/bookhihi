@@ -1,0 +1,59 @@
+server:
+  port: 8089
+  servlet:
+    context-path: /comment
+
+spring:
+  application:
+    name: comment-service
+  
+  # MongoDB Configuration
+  data:
+    mongodb:
+      uri: mongodb://admin:bookhihi_mongo_password@localhost:27017/comment_service?authSource=admin
+      database: comment_service
+  
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+  
+  # Security Configuration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/identity
+
+# WebClient for Book Service
+book-service:
+  url: http://localhost:8082/book
+
+management:
+  tracing:
+    sampling:
+      probability: 0.2
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+
+# Logging
+logging:
+  pattern:
+    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
+  level:
+    org.springframework.web: INFO
+    org.springframework.kafka: INFO
+    com.dathihi.comment: DEBUG
+
+# Eureka Client Configuration
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka:eureka123@localhost:8761/eureka/
+    registryFetchIntervalSeconds: 5
+  instance:
+    preferIpAddress: true
+    instanceId: ${spring.application.name}:${random.value}

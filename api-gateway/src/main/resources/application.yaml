@@ -1,0 +1,271 @@
+server:
+  port: 8888
+
+app:
+  api-prefix: /api/v1
+  gateway:
+    version: 1.0.0
+
+spring:
+  application:
+    name: api-gateway
+  data:
+    redis:
+      host: localhost
+      port: 6379
+      password: bookhihi_redis_password
+  
+  cloud:
+    # Service Discovery Configuration
+    discovery:
+      enabled: true
+    
+    gateway:
+      # Global CORS configuration
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins: "http://localhost:5173,http://localhost:5174,http://localhost:5175,http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders: "*"
+            allowCredentials: true
+      
+      # Default filters applied to all routes
+      default-filters:
+        - name: CircuitBreaker
+          args:
+            name: defaultCircuitBreaker
+            fallbackUri: forward:/fallback
+        # Request rate limiter using Redis
+        - name: RequestRateLimiter
+          args:
+            redis-rate-limiter.replenishRate: 100  # tokens per second
+            redis-rate-limiter.burstCapacity: 200  # max burst
+            redis-rate-limiter.requestedTokens: 1
+      
+      routes:
+        # Identity Service
+        - id: identity_service
+          uri: lb://identity-service
+          predicates:
+            - Path=${app.api-prefix}/identity/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # Profile Service
+        - id: profile_service
+          uri: lb://profile-service
+          predicates:
+            - Path=${app.api-prefix}/profile/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # Book Service
+        - id: book_service
+          uri: lb://book-service
+          predicates:
+            - Path=${app.api-prefix}/book/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # Post Service (Reviews & Comments)
+        - id: post_service
+          uri: lb://post-service
+          predicates:
+            - Path=${app.api-prefix}/post/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # File Service
+        - id: file_service
+          uri: lb://file-service
+          predicates:
+            - Path=${app.api-prefix}/file/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 30000  # Longer timeout for file uploads
+            connect-timeout: 5000
+        
+        # Notification Service
+        - id: notification_service
+          uri: lb://notification-service
+          predicates:
+            - Path=${app.api-prefix}/notification/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # Notification Service - WebSocket Support
+        - id: notification_service_websocket
+          uri: lb:ws://notification-service
+          predicates:
+            - Path=${app.api-prefix}/notification/ws/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 60000
+            connect-timeout: 5000
+        
+        # Search Service
+        - id: search_service
+          uri: lb://search-service
+          predicates:
+            - Path=${app.api-prefix}/search/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 10000  # Longer timeout for search queries
+            connect-timeout: 3000
+        
+        # Chat Service - WebSocket Support
+        - id: chat_service_websocket
+          uri: lb:ws://chat-service
+          predicates:
+            - Path=${app.api-prefix}/chat/ws/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 60000  # Long timeout for WebSocket
+            connect-timeout: 5000
+        
+        # Chat Service - HTTP REST API
+        - id: chat_service_http
+          uri: lb://chat-service
+          predicates:
+            - Path=${app.api-prefix}/chat/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # Comment Service
+        - id: comment_service
+          uri: lb://comment-service
+          predicates:
+            - Path=${app.api-prefix}/comment/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # Chapter Service
+        - id: chapter_service
+          uri: lb://chapter-service
+          predicates:
+            - Path=${app.api-prefix}/chapter/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # Reading Progress Service
+        - id: reading_progress_service
+          uri: lb://reading-progress-service
+          predicates:
+            - Path=${app.api-prefix}/reading-progress/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 5000
+            connect-timeout: 3000
+        
+        # Recommendation Service
+        - id: recommendation_service
+          uri: lb://recommendation-service
+          predicates:
+            - Path=${app.api-prefix}/recommendation/**
+          filters:
+            - StripPrefix=2
+          metadata:
+            response-timeout: 10000
+            connect-timeout: 3000
+
+# Management and monitoring
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics,gateway
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true
+  tracing:
+    sampling:
+      probability: 0.2  # 20% sampling for production
+  zipkin:
+    tracing:
+      endpoint: http://localhost:9411/api/v2/spans
+  metrics:
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+
+# Resilience4j Circuit Breaker configuration
+resilience4j:
+  circuitbreaker:
+    instances:
+      defaultCircuitBreaker:
+        registerHealthIndicator: true
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+        waitDurationInOpenState: 5s
+        failureRateThreshold: 50
+        eventConsumerBufferSize: 10
+  timelimiter:
+    instances:
+      defaultCircuitBreaker:
+        timeoutDuration: 10s
+
+# Cache Configuration
+cache:
+  enabled: true
+  ttl:
+    books: 300      # 5 minutes
+    chapters: 600   # 10 minutes
+    default: 60     # 1 minute
+
+# Eureka Client Configuration
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka:eureka123@localhost:8761/eureka/
+    registryFetchIntervalSeconds: 5
+  instance:
+    preferIpAddress: true
+    instanceId: ${spring.application.name}:${random.value}
+
+# Logging
+logging:
+  pattern:
+    level: '%5p [${spring.application.name:},%X{traceId:-},%X{spanId:-}]'
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    org.springframework.web.server.adapter.HttpWebHandlerAdapter: TRACE
+    reactor.netty.http.server: DEBUG

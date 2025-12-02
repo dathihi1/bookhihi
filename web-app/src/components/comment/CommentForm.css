@@ -1,0 +1,22 @@
+.comment-form {
+  padding: var(--spacing-lg);
+  border-bottom: 1px solid var(--border-light);
+}
+
+.comment-form textarea {
+  resize: vertical;
+  min-height: 80px;
+}
+
+.comment-form .form-error {
+  color: var(--error);
+  font-size: 0.875rem;
+  margin-bottom: var(--spacing-sm);
+}
+
+.comment-form .form-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--spacing-md);
+}
+

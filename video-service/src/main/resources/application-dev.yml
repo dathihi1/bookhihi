@@ -1,0 +1,44 @@
+# Development profile specific configuration
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:postgresql://localhost:5434/bookhihi_video_dev
+    username: bookhihi_dev_user
+    password: bookhihi_dev_password
+
+  elasticsearch:
+    uris: http://localhost:9211
+    username: elastic_dev
+    password: video_elastic_dev_password
+
+  redis:
+    port: 6382
+    password: video_redis_dev_password
+
+  kafka:
+    bootstrap-servers: localhost:9096
+
+video:
+  storage:
+    temp-upload-path: /tmp/bookhihi-video-uploads-dev
+    processing-path: /tmp/bookhihi-video-processing-dev
+
+  streaming:
+    cdn:
+      enabled: false  # Disable CDN in dev
+
+  security:
+    jwt:
+      secret: devVideoServiceSecretKey123!@#
+
+  analytics:
+    tracking-enabled: false  # Disable analytics in dev for performance
+
+logging:
+  level:
+    com.dathihi.video: DEBUG
+    org.springframework.web: DEBUG
+    org.hibernate.SQL: DEBUG

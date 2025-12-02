@@ -1,0 +1,167 @@
+server:
+  port: 8092
+
+spring:
+  application:
+    name: payment-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/bookhihi_payments
+    username: ${DB_USERNAME:bookhihi_payment_user}
+    password: ${DB_PASSWORD:payment_password_123}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 20
+          order_inserts: true
+          order_updates: true
+          batch_versioned_data: true
+
+  # Redis Configuration
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      database: 2
+      timeout: 2000ms
+      lettuce:
+        pool:
+          max-active: 8
+          max-idle: 8
+          min-idle: 0
+
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: ${KAFKA_SERVERS:localhost:9092}
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      properties:
+        enable.idempotence: true
+    consumer:
+      group-id: payment-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      properties:
+        spring.json.trusted.packages: com.dathihi.payment
+
+# Payment Gateway Configuration
+payment:
+  gateways:
+    stripe:
+      enabled: ${STRIPE_ENABLED:true}
+      secret-key: ${STRIPE_SECRET_KEY:sk_test_1234567890}
+      publishable-key: ${STRIPE_PUBLISHABLE_KEY:pk_test_1234567890}
+      webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_test_1234567890}
+
+    vn-pay:
+      enabled: ${VNPAY_ENABLED:true}
+      tmn-code: ${VNPAY_TMN_CODE:12345678}
+      hash-secret: ${VNPAY_HASH_SECRET:1234567890123456789012345678901234567890}
+      payment-url: ${VNPAY_PAYMENT_URL:https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      api-url: ${VNPAY_API_URL:https://sandbox.vnpayment.vn/merchant_webapi/api/transaction}
+
+    momo:
+      enabled: ${MOMO_ENABLED:true}
+      partner-code: ${MOMO_PARTNER_CODE:MOMO123456789}
+      access-key: ${MOMO_ACCESS_KEY:1234567890123456789012345678901234567890}
+      secret-key: ${MOMO_SECRET_KEY:1234567890123456789012345678901234567890}
+      api-url: ${MOMO_API_URL:https://test-payment.momo.vn/gw_payment/transactionProcessor}
+
+    paypal:
+      enabled: ${PAYPAL_ENABLED:false}
+      client-id: ${PAYPAL_CLIENT_ID:}
+      client-secret: ${PAYPAL_CLIENT_SECRET:}
+      mode: sandbox
+
+  security:
+    webhook:
+      allowed-ips: ${WEBHOOK_ALLOWED_IPS:127.0.0.1,localhost}
+      timeout: ${WEBHOOK_TIMEOUT:30000}
+
+# Eureka Configuration
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_SERVER_URL:http://localhost:8761/eureka}
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+
+# Logging
+logging:
+  level:
+    com.dathihi.payment: DEBUG
+    org.springframework.security: DEBUG
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/payment-service.log
+    max-size: 100MB
+    max-history: 30
+
+# Custom Configuration
+app:
+  api:
+    version: v1
+    prefix: /api
+    cors:
+      allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://localhost:8080}
+      allowed-methods: GET,POST,PUT,DELETE,OPTIONS
+      allowed-headers: "*"
+      max-age: 3600
+
+  security:
+    jwt:
+      secret: ${JWT_SECRET:bookhihi-payment-service-secret-key-12345678901234567890}
+      expiration: ${JWT_EXPIRATION:86400}
+
+  payment:
+    success-url: ${PAYMENT_SUCCESS_URL:http://localhost:3000/payment/success}
+    failure-url: ${PAYMENT_FAILURE_URL:http://localhost:3000/payment/failure}
+    cancel-url: ${PAYMENT_CANCEL_URL:http://localhost:3000/payment/cancel}
+
+  rate-limiting:
+    payment-creation: 10/1m
+    webhook-processing: 100/1m

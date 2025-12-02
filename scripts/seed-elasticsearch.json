@@ -1,0 +1,73 @@
+[
+  {
+    "id": "1",
+    "title": "Dau Pha Thuong Khung",
+    "author": "Thien Tam Tho Dau",
+    "description": "Dau khi dai luc, khong co phep thuat nhung ton tai vo thuat huy hoang nhat",
+    "genres": ["Tien Hiep", "Huyen Huyen"],
+    "status": "COMPLETED",
+    "viewCount": 1500000,
+    "rating": 4.8,
+    "ratingCount": 25000,
+    "chapterCount": 100,
+    "featured": true,
+    "coverImage": "http://localhost:9000/book-covers/dau-pha.jpg"
+  },
+  {
+    "id": "2",
+    "title": "Than Dao Dan Ton",
+    "author": "Co Don Dia Phi",
+    "description": "Mot thien tai luyen dan xuyen khong ve thoi co dai",
+    "genres": ["Tien Hiep", "Kiem Hiep"],
+    "status": "ONGOING",
+    "viewCount": 800000,
+    "rating": 4.6,
+    "ratingCount": 15000,
+    "chapterCount": 50,
+    "featured": true,
+    "coverImage": "http://localhost:9000/book-covers/than-dao.jpg"
+  },
+  {
+    "id": "3",
+    "title": "Vu Dong Can Khon",
+    "author": "Thien Tam Tho Dau",
+    "description": "Dai thien the gioi, quan hung tinh khoi, van toc lam lap",
+    "genres": ["Tien Hiep", "Huyen Huyen"],
+    "status": "COMPLETED",
+    "viewCount": 1200000,
+    "rating": 4.7,
+    "ratingCount": 20000,
+    "chapterCount": 80,
+    "featured": false,
+    "coverImage": "http://localhost:9000/book-covers/vu-dong.jpg"
+  },
+  {
+    "id": "4",
+    "title": "Conan - Tham Tu Lung Danh",
+    "author": "Aoyama Gosho",
+    "description": "Mot tham tu thien tai bi bien thanh dua tre, tiep tuc pha an",
+    "genres": ["Trinh Tham", "Phieu Luu"],
+    "status": "ONGOING",
+    "viewCount": 2000000,
+    "rating": 4.9,
+    "ratingCount": 30000,
+    "chapterCount": 200,
+    "featured": true,
+    "coverImage": "http://localhost:9000/book-covers/conan.jpg"
+  },
+  {
+    "id": "5",
+    "title": "Toi Thang Cap Mot Minh",
+    "author": "Chugong",
+    "description": "Mot tho san yeu nhat the gioi bong nhien co duoc he thong thang cap dac biet",
+    "genres": ["He Thong", "Hanh Dong"],
+    "status": "COMPLETED",
+    "viewCount": 1800000,
+    "rating": 4.85,
+    "ratingCount": 22000,
+    "chapterCount": 150,
+    "featured": true,
+    "coverImage": "http://localhost:9000/book-covers/solo-leveling.jpg"
+  }
+]
+

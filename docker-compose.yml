@@ -1,0 +1,252 @@
+version: '3.8'
+
+services:
+  # Eureka Discovery Server
+  discovery-server:
+    build:
+      context: ./discovery-server
+      dockerfile: Dockerfile
+    image: bookhihi/discovery-server:latest
+    container_name: bookhihi-discovery-server
+    restart: on-failure
+    ports:
+      - "8761:8761"
+    networks:
+      - bookhihi-network
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./api-gateway
+      dockerfile: Dockerfile
+    image: bookhihi/api-gateway:latest
+    container_name: bookhihi-api-gateway
+    restart: on-failure
+    ports:
+      - "8888:8888"
+    networks:
+      - bookhihi-network
+    environment:
+      - SPRING_PROFILES_ACTIVE=docker
+    depends_on:
+      discovery-server:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8888/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  # Zookeeper - Required for Kafka
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    container_name: bookhihi-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - bookhihi-network
+    volumes:
+      - zookeeper-data:/var/lib/zookeeper/data
+      - zookeeper-logs:/var/lib/zookeeper/log
+
+  # Kafka - Message Broker
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    container_name: bookhihi-kafka
+    restart: on-failure
+    depends_on:
+      - zookeeper
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://localhost:9092,PLAINTEXT_INTERNAL://kafka:29092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: PLAINTEXT:PLAINTEXT,PLAINTEXT_INTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: PLAINTEXT_INTERNAL
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'true'
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    networks:
+      - bookhihi-network
+    volumes:
+      - kafka-data:/var/lib/kafka/data
+
+  # Kafka UI - Web interface for Kafka management
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: bookhihi-kafka-ui
+    restart: on-failure
+    depends_on:
+      - kafka
+    environment:
+      KAFKA_CLUSTERS_0_NAME: bookhihi
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
+      KAFKA_CLUSTERS_0_ZOOKEEPER: zookeeper:2181
+    ports:
+      - "8095:8080"  # Changed from 8090 to 8095 to avoid conflict with Chapter Service (8090)
+    networks:
+      - bookhihi-network
+
+  # Redis - Caching and Session Store
+  redis:
+    image: redis:7.2-alpine
+    container_name: bookhihi-redis
+    restart: on-failure
+    command: redis-server --appendonly yes --requirepass bookhihi_redis_password
+    ports:
+      - "6379:6379"
+    networks:
+      - bookhihi-network
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: [ "CMD", "redis-cli", "--raw", "incr", "ping" ]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  # MongoDB - NoSQL Database for Chat, Notifications, Comments, and Chapters
+  mongodb:
+    image: mongo:7.0
+    container_name: bookhihi-mongodb
+    restart: on-failure
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: bookhihi_mongo_password
+    ports:
+      - "27017:27017"
+    networks:
+      - bookhihi-network
+    volumes:
+      - mongodb-data:/data/db
+      - mongodb-config:/data/configdb
+    healthcheck:
+      test: echo 'db.runCommand("ping").ok' | mongosh localhost:27017/test --quiet
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # MongoDB Express - Web UI for MongoDB
+  mongo-express:
+    image: mongo-express:latest
+    container_name: bookhihi-mongo-express
+    depends_on:
+      - mongodb
+    environment:
+      ME_CONFIG_MONGODB_ADMINUSERNAME: admin
+      ME_CONFIG_MONGODB_ADMINPASSWORD: bookhihi_mongo_password
+      ME_CONFIG_MONGODB_URL: mongodb://admin:bookhihi_mongo_password@mongodb:27017/
+      ME_CONFIG_BASICAUTH_USERNAME: admin
+      ME_CONFIG_BASICAUTH_PASSWORD: admin
+    ports:
+      - "8088:8081" # Changed to 8088 to avoid conflict with Profile Service (8081)
+    networks:
+      - bookhihi-network
+
+  # Elasticsearch - Search Engine for Search Service
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.11.0
+    container_name: bookhihi-elasticsearch
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+      - "9300:9300"
+    networks:
+      - bookhihi-network
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+
+  # MySQL - For Book and Identity Services
+  mysql:
+    image: mysql:8.0
+    container_name: bookhihi-mysql
+    restart: on-failure
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: book_service
+    ports:
+      - "3306:3306" # Mapped to 3307 to avoid conflict with local MySQL
+    networks:
+      - bookhihi-network
+    volumes:
+      - mysql-data:/var/lib/mysql
+      
+  # Neo4j - For Profile Service (Graph Database for Social Network)
+  neo4j:
+     image: neo4j:5.13
+     container_name: bookhihi-neo4j
+     environment:
+       NEO4J_AUTH: neo4j/12345678
+     ports:
+       - "7474:7474"
+       - "7687:7687"
+     networks:
+       - bookhihi-network
+     volumes:
+       - neo4j-data:/data
+
+  # MinIO - S3-compatible Object Storage for images/files
+  minio:
+    image: minio/minio:latest
+    container_name: bookhihi-minio
+    restart: on-failure
+    environment:
+      MINIO_ROOT_USER: bookhihi
+      MINIO_ROOT_PASSWORD: bookhihi123
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"   # API port
+      - "9001:9001"   # Console port
+    networks:
+      - bookhihi-network
+    volumes:
+      - minio-data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  bookhihi-network:
+    driver: bridge
+
+volumes:
+  zookeeper-data:
+    driver: local
+  zookeeper-logs:
+    driver: local
+  kafka-data:
+    driver: local
+  redis-data:
+    driver: local
+  mongodb-data:
+    driver: local
+  mongodb-config:
+    driver: local
+  elasticsearch-data:
+    driver: local
+  mysql-data:
+    driver: local
+  neo4j-data:
+    driver: local
+  minio-data:
+    driver: local

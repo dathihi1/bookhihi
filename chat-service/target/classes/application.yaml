@@ -1,0 +1,56 @@
+server:
+  port: 8087
+  servlet:
+    context-path: /chat
+
+spring:
+  application:
+    name: chat-service
+  
+  # Data Configuration
+  data:
+    mongodb:
+      uri: mongodb://admin:movieflix_mongo_password@localhost:27017/chat_db?authSource=admin
+    redis:
+      host: localhost
+      port: 6380
+      password: movieflix_redis_password
+
+  # Kafka Configuration
+  kafka:
+    bootstrap-servers: localhost:9092
+    consumer:
+      group-id: chat-service-group
+      auto-offset-reset: earliest
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      properties:
+        spring.json.trusted.packages: "*"
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+
+  # Security Configuration
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://localhost:8080/identity/auth/jwks.json
+
+# Logging
+logging:
+  level:
+    org.springframework.web: INFO
+    org.springframework.web.socket: DEBUG
+    org.springframework.kafka: INFO
+    com.dathihi.chat: DEBUG
+
+# Eureka Client Configuration
+eureka:
+  client:
+    serviceUrl:
+      defaultZone: http://eureka:eureka123@localhost:8761/eureka/
+    registryFetchIntervalSeconds: 5
+  instance:
+    preferIpAddress: true
+    instanceId: ${spring.application.name}:${random.value}

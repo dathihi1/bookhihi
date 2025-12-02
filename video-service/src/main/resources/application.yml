@@ -1,0 +1,300 @@
+server:
+  port: 8094
+
+spring:
+  application:
+    name: video-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5434/bookhihi_video
+    username: bookhihi_user
+    password: bookhihi_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 30
+      minimum-idle: 10
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 60000
+      pool-name: video-hikari-pool
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 100
+        order_inserts: true
+        order_updates: true
+        generate_statistics: true
+    show-sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    out-of-order: false
+
+  redis:
+    host: localhost
+    port: 6381
+    password: video_redis_password
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 30
+        max-idle: 15
+        min-idle: 5
+        max-wait: 2000ms
+      shutdown-timeout: 100ms
+
+  elasticsearch:
+    uris: http://localhost:9210
+    username: elastic
+    password: video_elastic_password
+    connection-timeout: 5000
+    socket-timeout: 30000
+
+  kafka:
+    bootstrap-servers: localhost:9095
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      enable-idempotence: true
+      batch-size: 32
+      linger-ms: 20
+      buffer-memory: 67108864
+      compression-type: snappy
+      delivery-timeout-ms: 30000
+    consumer:
+      group-id: video-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 100
+      session-timeout-ms: 30000
+      heartbeat-interval-ms: 3000
+      max-partition-fetch-bytes: 2097152
+      fetch-max-wait-ms: 1000
+      isolation-level: read_committed
+      properties:
+        spring.json.trusted.packages: com.dathihi.video.event
+
+  cache:
+    type: redis
+    redis:
+      time-to-live: 600000  # 10 minutes
+      cache-null-values: false
+    cache-names:
+      - video-metadata
+      - streaming-urls
+      - video-stats
+      - user-progress
+
+  servlet:
+    multipart:
+      max-file-size: 5GB
+      max-request-size: 5GB
+      file-size-threshold: 100MB
+      location: ${java.io.tmpdir}/video-uploads
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+    metadata-map:
+      version: 1.0.0
+      environment: development
+      service-type: video-streaming
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,env,beans,configprops,threaddump,heapdump
+  endpoint:
+    health:
+      show-details: when_authorized
+      show-components: always
+    metrics:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+        video.processing.time: true
+        video.transcoding.time: true
+      percentiles:
+        http.server.requests: 0.5,0.9,0.95,0.99
+        video.processing.time: 0.5,0.9,0.95,0.99
+        video.transcoding.time: 0.5,0.9,0.95,0.99
+      sla:
+        http.server.requests: 100ms,500ms,1s,5s
+        video.processing.time: 30s,60s,120s,300s
+
+# AWS Configuration
+aws:
+  region: us-east-1
+  s3:
+    bucket-name: bookhihi-videos
+    endpoint: https://s3.amazonaws.com
+    path-style-access: false
+  cloudfront:
+    domain: d1abcdefgh.cloudfront.net
+  elastictranscoder:
+    pipeline-id: 1234567890123-abcdefg
+    role-arn: arn:aws:iam::123456789012:role/ElasticTranscoder_DefaultRole
+
+# Video Service Configuration
+video:
+  features:
+    video-upload-enabled: true
+    video-processing-enabled: true
+    live-streaming-enabled: true
+    offline-download-enabled: true
+    adaptive-bitrate-enabled: true
+    video-analytics-enabled: true
+
+  storage:
+    temp-upload-path: ${java.io.tmpdir}/bookhihi-video-uploads
+    processing-path: ${java.io.tmpdir}/bookhihi-video-processing
+    max-file-size: 5GB
+    supported-formats: [mp4, avi, mov, mkv, wmv, flv, webm, m4v]
+    cleanup-processed-files: true
+    file-retention-days: 30
+
+  transcoding:
+    enabled: true
+    profiles:
+      - name: "360p"
+        width: 640
+        height: 360
+        bitrate: 800
+        codec: h264
+        audio-bitrate: 96
+      - name: "480p"
+        width: 854
+        height: 480
+        bitrate: 1200
+        codec: h264
+        audio-bitrate: 128
+      - name: "720p"
+        width: 1280
+        height: 720
+        bitrate: 2500
+        codec: h264
+        audio-bitrate: 192
+      - name: "1080p"
+        width: 1920
+        height: 1080
+        bitrate: 5000
+        codec: h264
+        audio-bitrate: 192
+    thumbnail-generation:
+      enabled: true
+      count: 5
+      width: 320
+      quality: 70
+    preview-generation:
+      enabled: true
+      duration: 30
+      format: gif
+      fps: 6
+
+  streaming:
+    protocols: [hls, dash, mp4]
+    hls:
+      enabled: true
+      segment-duration: 6
+      playlist-type: live
+      segment-size: 5M
+    dash:
+      enabled: true
+      segment-duration: 6
+      adaptation-sets: ["video", "audio"]
+    cdn:
+      enabled: true
+      cache-duration: 3600  # 1 hour
+      edge-cache-duration: 86400  # 24 hours
+    security:
+      signed-urls: true
+      signed-cookie: true
+      token-expiry: 3600  # 1 hour
+
+  quality-control:
+    auto-quality-switching: true
+    bandwidth-thresholds:
+      low: 1000000      # 1 Mbps
+      medium: 3000000   # 3 Mbps
+      high: 8000000     # 8 Mbps
+      ultra: 25000000   # 25 Mbps
+
+  metadata:
+    auto-extract-metadata: true
+    generate-subtitles: true
+    supported-languages: [en, vi, ja, ko, zh]
+    subtitle-formats: [srt, vtt]
+
+  security:
+    jwt:
+      secret: ${VIDEO_JWT_SECRET:videoServiceSecretKey123!@#}
+      expiration-ms: 86400000  # 24 hours
+    content-protection:
+      drm-enabled: true
+      encryption-key-rotation: 2592000  # 30 days
+
+  analytics:
+    tracking-enabled: true
+    real-time-metrics: true
+    retention-period-days: 90
+    batch-size: 1000
+    flush-interval-ms: 30000
+
+  performance:
+    max-concurrent-transcodes: 5
+    transcode-timeout-minutes: 120
+    max-upload-parallel: 10
+    streaming-timeout-seconds: 30
+    prefetch-segments: 3
+
+  rate-limiting:
+    upload: 1/hour
+    processing: 10/minute
+    streaming: 1000/minute
+    metadata: 100/minute
+
+logging:
+  level:
+    com.dathihi.video: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.kafka: WARN
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/video-service.log
+    max-size: 200MB
+    max-history: 30

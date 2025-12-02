@@ -1,0 +1,198 @@
+server:
+  port: 8093
+
+spring:
+  application:
+    name: subscription-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5433/bookhihi_subscription
+    username: bookhihi_user
+    password: bookhihi_password
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 25
+      minimum-idle: 5
+      connection-timeout: 30000
+      idle-timeout: 600000
+      max-lifetime: 1800000
+      leak-detection-threshold: 60000
+      pool-name: subscription-hikari-pool
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        use_sql_comments: true
+        jdbc:
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        generate_statistics: true
+    show-sql: false
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+    validate-on-migrate: true
+    out-of-order: false
+
+  redis:
+    host: localhost
+    port: 6380
+    password: subscription_redis_password
+    timeout: 2000ms
+    lettuce:
+      pool:
+        max-active: 20
+        max-idle: 10
+        min-idle: 5
+        max-wait: 2000ms
+      shutdown-timeout: 100ms
+
+  kafka:
+    bootstrap-servers: localhost:9094
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 3
+      enable-idempotence: true
+      batch-size: 16
+      linger-ms: 20
+      buffer-memory: 33554432
+      compression-type: snappy
+      delivery-timeout-ms: 30000
+    consumer:
+      group-id: subscription-service
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      auto-offset-reset: earliest
+      enable-auto-commit: false
+      max-poll-records: 500
+      session-timeout-ms: 30000
+      heartbeat-interval-ms: 3000
+      max-partition-fetch-bytes: 1048576
+      fetch-max-wait-ms: 500
+      isolation-level: read_committed
+      properties:
+        spring.json.trusted.packages: com.dathihi.subscription.event
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+    register-with-eureka: true
+    fetch-registry: true
+    healthcheck:
+      enabled: true
+  instance:
+    hostname: localhost
+    prefer-ip-address: true
+    lease-renewal-interval-in-seconds: 30
+    lease-expiration-duration-in-seconds: 90
+    metadata-map:
+      version: 1.0.0
+      environment: development
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus,env,beans,configprops,threaddump,heapdump
+  endpoint:
+    health:
+      show-details: when_authorized
+      show-components: always
+    metrics:
+      enabled: true
+  metrics:
+    export:
+      prometheus:
+        enabled: true
+    distribution:
+      percentiles-histogram:
+        http.server.requests: true
+      percentiles:
+        http.server.requests: 0.5,0.9,0.95,0.99
+      sla:
+        http.server.requests: 100ms,200ms,500ms,1s
+
+logging:
+  level:
+    com.dathihi.subscription: DEBUG
+    org.springframework.security: DEBUG
+    org.springframework.kafka: WARN
+    org.hibernate.SQL: DEBUG
+    org.hibernate.type.descriptor.sql.BasicBinder: TRACE
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss} - %msg%n"
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"
+  file:
+    name: logs/subscription-service.log
+    max-size: 100MB
+    max-history: 30
+
+# Subscription Service Configuration
+subscription:
+  features:
+    subscription-management-enabled: true
+    auto-renewal-enabled: true
+    grace-period-days: 7
+    trial-days: 7
+
+  plans:
+    free:
+      name: "Free"
+      price: 0.0
+      duration-days: 36500  # Lifetime
+      features: ["basic_book_access", "limited_search"]
+      content-limit: 50
+      concurrent-devices: 1
+
+    basic:
+      name: "Basic"
+      price: 9.99
+      duration-days: 30
+      features: ["unlimited_books", "premium_search", "offline_download"]
+      content-limit: 200
+      concurrent-devices: 2
+
+    premium:
+      name: "Premium"
+      price: 19.99
+      duration-days: 30
+      features: ["unlimited_books", "premium_search", "offline_download", "hd_streaming", "early_access"]
+      content-limit: 1000
+      concurrent-devices: 4
+
+    vip:
+      name: "VIP"
+      price: 29.99
+      duration-days: 30
+      features: ["unlimited_books", "premium_search", "offline_download", "hd_streaming", "early_access", "exclusive_content", "priority_support"]
+      content-limit: -1  # Unlimited
+      concurrent-devices: 10
+
+  security:
+    jwt:
+      secret: ${JWT_SECRET:subscriptionServiceSecretKey123!@#}
+      expiration-ms: 86400000  # 24 hours
+
+  cache:
+    subscription-ttl: 300  # 5 minutes
+    user-plan-ttl: 600     # 10 minutes
+
+  notification:
+    renewal-reminder-days: [7, 3, 1]
+    expiry-reminder-days: [3, 1]
+
+  api:
+    rate-limit:
+      plan-management: 10/minute
+      subscription-check: 100/minute
+      user-subscription: 50/minute
